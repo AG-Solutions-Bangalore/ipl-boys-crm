@@ -3,9 +3,8 @@ import { tableApi } from "@/shared/api/table.api";
 import type { Row } from "@/shared/types/common.types";
 
 export const gameweeksApi = {
-  list: (profileId: string) =>
+  list: (_profileId: string) =>
     tableApi.list<Gameweek>("gameweeks", {
-      profile_id: profileId,
       order: "number.asc",
     }),
   create: (row: Row) => tableApi.insert("gameweeks", row),

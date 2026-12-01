@@ -80,7 +80,7 @@ export function LeagueLimits({
   };
 
   return (
-    <Card className="border-border/70 bg-card">
+    <Card className="mt-3 border-border/70 bg-card">
       <CardHeader>
         <div className="flex items-center gap-2 text-primary">
           <CardTitle className="text-base">Trade and purchase limits</CardTitle>

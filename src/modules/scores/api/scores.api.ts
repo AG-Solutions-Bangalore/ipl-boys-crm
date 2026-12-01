@@ -23,9 +23,8 @@ export const scoresApi = {
       limit: "500",
     }),
   players: () => tableApi.list<Player>("players", { order: "name.asc", limit: "1000" }),
-  gameweeks: (profileId: string) =>
+  gameweeks: (_profileId: string) =>
     tableApi.list<Gameweek>("gameweeks", {
-      profile_id: profileId,
       order: "number.asc",
     }),
   saveStats: (row: Row) => tableApi.insert("player_match_stats", row),

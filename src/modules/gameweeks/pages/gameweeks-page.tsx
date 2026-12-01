@@ -84,13 +84,7 @@ export function GameweeksPage() {
           )
         }
       />
-      {adding && (
-        <CreateGameweekForm
-          profileId={profileId}
-          nextNumber={nextNumber}
-          onClose={() => setAdding(false)}
-        />
-      )}
+      {adding && <CreateGameweekForm nextNumber={nextNumber} onClose={() => setAdding(false)} />}
       <div className="panel">
         <DataTable
           rows={gameweeks.rows}

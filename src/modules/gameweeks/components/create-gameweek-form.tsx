@@ -4,11 +4,9 @@ import type { GameweekFormValues } from "@/modules/gameweeks/types/gameweek.type
 import { useAppFeedback } from "@/shared/context/feedback-context";
 
 export function CreateGameweekForm({
-  profileId,
   nextNumber,
   onClose,
 }: {
-  profileId: string;
   nextNumber: number;
   onClose: () => void;
 }) {
@@ -25,7 +23,6 @@ export function CreateGameweekForm({
     event.preventDefault();
     setSaving(true);
     try {
-      if (!profileId) throw new Error("Select a league before creating a gameweek.");
       const id = `gw${nextNumber}`;
       const deadlineDate = new Date(form.deadline);
       const gameCount = Number(form.game_count);
@@ -38,7 +35,6 @@ export function CreateGameweekForm({
       const deadline = deadlineDate.toISOString();
       await createGameweek.mutateAsync({
         id,
-        profile_id: profileId,
         name: form.name,
         number: nextNumber,
         deadline,

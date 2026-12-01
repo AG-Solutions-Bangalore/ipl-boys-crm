@@ -30,7 +30,9 @@ export function useRows<T extends Row = Row>(
   );
   return {
     rows: query.data ?? [],
-    loading: enabled && (query.isLoading || query.isFetching),
+    // Retain the last successful result during a background refresh. This keeps route changes
+    // and manual refreshes responsive instead of replacing a populated table with skeletons.
+    loading: enabled && query.isLoading,
     error: query.error instanceof Error ? query.error.message : "",
     setRows,
   };

@@ -12,7 +12,7 @@ export function PanelTitle({
   actions?: ReactNode;
 }) {
   return (
-    <div className="panel-title">
+    <div className="panel-title my-3">
       <div>
         <p className="eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
