@@ -19,7 +19,6 @@ export function useRows<T extends Row = Row>(
     queryKey,
     queryFn: () => (fetcher ? fetcher() : tableApi.list<T>(table, stableParams)),
     enabled,
-    placeholderData: (previous) => previous,
   });
   const setRows = useCallback(
     (updater: T[] | ((rows: T[]) => T[])) => {
@@ -31,6 +30,8 @@ export function useRows<T extends Row = Row>(
   );
   return {
     rows: query.data ?? [],
+    // Retain the last successful result during a background refresh. This keeps route changes
+    // and manual refreshes responsive instead of replacing a populated table with skeletons.
     loading: enabled && query.isLoading,
     error: query.error instanceof Error ? query.error.message : "",
     setRows,

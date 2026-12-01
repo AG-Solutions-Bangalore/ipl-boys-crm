@@ -16,6 +16,7 @@ export function TradesPage() {
   const cancelTrade = useCancelTrade();
   const { notify, showError } = useAppFeedback();
   const [busy, setBusy] = useState("");
+
   const teamName = (id: unknown) =>
     asText(teams.rows.find((team) => String(team.id) === String(id))?.name) || String(id || "—");
 

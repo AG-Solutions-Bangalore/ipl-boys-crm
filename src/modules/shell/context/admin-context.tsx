@@ -16,10 +16,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const { isAdmin } = useSession();
   const profilesQuery = useLeagueProfiles(isAdmin);
   const profiles = useMemo(() => profilesQuery.data ?? [], [profilesQuery.data]);
-  const [profileId, setProfileId] = useState("");
+  const [profileId, setProfileIdState] = useState("");
+
+  const setProfileId = (nextProfileId: string) => {
+    if (!nextProfileId || nextProfileId === profileId) return;
+    setProfileIdState(nextProfileId);
+  };
 
   useEffect(() => {
-    if (!profileId && profiles[0]?.id) setProfileId(String(profiles[0].id));
+    if (!profileId && profiles[0]?.id) setProfileIdState(String(profiles[0].id));
   }, [profileId, profiles]);
 
   const value = useMemo<AdminContextValue>(

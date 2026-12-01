@@ -34,3 +34,11 @@ export function useCreateTeam() {
     onSuccess: () => queryClient.invalidateQueries(),
   });
 }
+
+export function useUpdateTeam() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, row }: { id: string; row: Row }) => teamsApi.update(id, row),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}

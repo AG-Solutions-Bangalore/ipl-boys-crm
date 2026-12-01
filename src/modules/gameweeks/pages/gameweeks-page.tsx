@@ -19,7 +19,7 @@ import type { Row } from "@/shared/types/common.types";
 export function GameweeksPage() {
   const { profileId } = useAdminContext();
   const { isAppAdmin } = useSession();
-  const gameweeks = useGameweeks();
+  const gameweeks = useGameweeks(profileId);
   const updateGameweek = useUpdateGameweek();
   const setActiveGameweek = useSetActiveGameweek();
   const recalculateGameweek = useRecalculateGameweek();

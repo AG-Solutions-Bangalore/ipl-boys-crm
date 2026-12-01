@@ -1409,12 +1409,6 @@ button.metric-card:hover .metric-link-hint {
   margin-left: 6px;
 }
 
-.settings-form {
-  max-width: 880px;
-  display: grid;
-  gap: 18px;
-}
-
 .field-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

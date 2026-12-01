@@ -6,7 +6,8 @@ import type { Row } from "@/shared/types/common.types";
 export const leaguesApi = {
   listProfiles: async (): Promise<LeagueProfile[]> => {
     const { data } = await http.get<LeagueProfile[]>("/auth/profiles");
-    return data;
+    if (data.length > 0) return data;
+    return tableApi.list<LeagueProfile>("game_profiles", { limit: "200" });
   },
   get: (profileId: string) =>
     tableApi.list<LeagueProfile>("game_profiles", { id: profileId, limit: "1" }),

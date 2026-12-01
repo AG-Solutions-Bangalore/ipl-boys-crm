@@ -10,6 +10,9 @@ export type LeagueProfile = Row & {
   roster_max?: unknown;
   enabled_chips?: unknown;
   release_cycles?: unknown;
+  trade_pair_limit?: unknown;
+  auction_limits?: unknown;
+  join_code?: unknown;
   user_id?: unknown;
   created_at?: unknown;
 };

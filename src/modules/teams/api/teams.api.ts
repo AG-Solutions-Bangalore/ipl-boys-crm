@@ -13,4 +13,5 @@ export const teamsApi = {
   profile: (profileId: string) =>
     tableApi.list<LeagueProfile>("game_profiles", { id: profileId, limit: "1" }),
   create: (row: Row) => tableApi.insert("fpl_teams", row),
+  update: (id: string, row: Row) => tableApi.update("fpl_teams", id, row),
 };

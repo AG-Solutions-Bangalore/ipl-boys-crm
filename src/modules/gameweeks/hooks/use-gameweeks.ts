@@ -4,8 +4,11 @@ import type { Gameweek } from "@/modules/gameweeks/types/gameweek.types";
 import type { Row } from "@/shared/types/common.types";
 import { useRows } from "@/shared/hooks/use-rows";
 
-export function useGameweeks() {
-  return useRows<Gameweek>("gameweeks", { order: "number.asc" }, gameweeksApi.list);
+export function useGameweeks(profileId: string) {
+  const fetcher = () => gameweeksApi.list(profileId);
+  return useRows<Gameweek>("gameweeks", { profile_id: profileId, order: "number.asc" }, fetcher, {
+    enabled: Boolean(profileId),
+  });
 }
 
 export function useCreateGameweek() {

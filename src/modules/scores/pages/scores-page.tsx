@@ -31,7 +31,7 @@ export function ScoresPage() {
   const scores = useTeamScores(profileId);
   const stats = usePlayerMatchStats(profileId);
   const players = useScorePlayers();
-  const gameweeks = useScoreGameweeks();
+  const gameweeks = useScoreGameweeks(profileId);
   const teams = useAdminBonusTeams(profileId);
 
   const playerName = (id: unknown) =>

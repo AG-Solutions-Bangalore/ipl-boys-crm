@@ -1,3 +1,4 @@
+import { asText } from "@/lib/format";
 import { useActivity } from "@/modules/activity/hooks/use-activity";
 import { useAdminContext } from "@/modules/shell/context/admin-context";
 import { DataTable } from "@/shared/components/data-table";
@@ -6,6 +7,19 @@ import { PanelTitle } from "@/shared/components/panel-title";
 export function ActivityPage() {
   const { profileId } = useAdminContext();
   const activity = useActivity(profileId);
+  const rows = activity.rows.map((entry) => ({
+    ...entry,
+    actor:
+      asText(
+        entry.actor_display_name ||
+          entry.actor_name ||
+          entry.display_name ||
+          entry.actor_email ||
+          entry.email,
+      ) ||
+      asText(entry.user_id) ||
+      "—",
+  }));
 
   return (
     <>
@@ -16,13 +30,13 @@ export function ActivityPage() {
       />
       <div className="panel">
         <DataTable
-          rows={activity.rows}
+          rows={rows}
           loading={activity.loading}
           columns={[
             { key: "created_at", label: "Time" },
             { key: "activity_type", label: "Type" },
             { key: "description", label: "Activity" },
-            { key: "user_id", label: "Actor" },
+            { key: "actor", label: "Actor" },
           ]}
         />
       </div>

@@ -31,8 +31,11 @@ export function useScorePlayers() {
   return useRows<Player>("players", { order: "name.asc", limit: "1000" }, scoresApi.players);
 }
 
-export function useScoreGameweeks() {
-  return useRows<Gameweek>("gameweeks", { order: "number.asc" }, scoresApi.gameweeks);
+export function useScoreGameweeks(profileId: string) {
+  const fetcher = () => scoresApi.gameweeks(profileId);
+  return useRows<Gameweek>("gameweeks", { profile_id: profileId, order: "number.asc" }, fetcher, {
+    enabled: Boolean(profileId),
+  });
 }
 
 export function useSaveMatchStats() {

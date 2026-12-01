@@ -3,7 +3,10 @@ import { tableApi } from "@/shared/api/table.api";
 import type { Row } from "@/shared/types/common.types";
 
 export const gameweeksApi = {
-  list: () => tableApi.list<Gameweek>("gameweeks", { order: "number.asc" }),
+  list: (_profileId: string) =>
+    tableApi.list<Gameweek>("gameweeks", {
+      order: "number.asc",
+    }),
   create: (row: Row) => tableApi.insert("gameweeks", row),
   update: (id: string, row: Row) => tableApi.update("gameweeks", id, row),
   setActive: (gameweekId: string) =>

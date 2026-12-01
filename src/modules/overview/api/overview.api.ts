@@ -8,7 +8,10 @@ export const overviewApi = {
   teams: (profileId: string) => tableApi.list<FantasyTeam>("fpl_teams", { profile_id: profileId }),
   pendingProfiles: () =>
     tableApi.list<ApprovalProfile>("profiles", { approved: "0", limit: "100" }),
-  gameweeks: () => tableApi.list<Gameweek>("gameweeks", { order: "number.asc" }),
+  gameweeks: (_profileId: string) =>
+    tableApi.list<Gameweek>("gameweeks", {
+      order: "number.asc",
+    }),
   pendingTrades: (profileId: string) =>
     tableApi.list<Trade>("trades", {
       profile_id: profileId,

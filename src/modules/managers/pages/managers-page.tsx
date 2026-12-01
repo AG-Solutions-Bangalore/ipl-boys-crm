@@ -31,16 +31,24 @@ export function ManagersPage() {
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const approvedUsers = users.rows.filter((user) => isTrue(user.approved));
+  const approvedUsers = users.rows.filter((user) => {
+    if (!isTrue(user.approved)) return false;
+    const assignedProfile = asText(user.assigned_profile_id).trim();
+    return !assignedProfile || assignedProfile === profileId;
+  });
 
   useEffect(() => {
-    if (!assignmentUserId && approvedUsers[0]?.user_id) {
-      setAssignmentUserId(String(approvedUsers[0].user_id));
+    const approvedUserIds = new Set(
+      approvedUsers.filter((user) => user.user_id).map((user) => String(user.user_id)),
+    );
+    const teamIds = new Set(teams.rows.filter((team) => team.id).map((team) => String(team.id)));
+    if (!approvedUserIds.has(assignmentUserId)) {
+      setAssignmentUserId(approvedUsers[0]?.user_id ? String(approvedUsers[0].user_id) : "");
     }
-    if (!resetUserId && approvedUsers[0]?.user_id) {
-      setResetUserId(String(approvedUsers[0].user_id));
+    if (!approvedUserIds.has(resetUserId)) {
+      setResetUserId(approvedUsers[0]?.user_id ? String(approvedUsers[0].user_id) : "");
     }
-    if (!teamId && teams.rows[0]?.id) setTeamId(String(teams.rows[0].id));
+    if (!teamIds.has(teamId)) setTeamId(String(teams.rows[0]?.id ?? ""));
   }, [approvedUsers, teams.rows, assignmentUserId, resetUserId, teamId]);
 
   const save = async (event: FormEvent) => {

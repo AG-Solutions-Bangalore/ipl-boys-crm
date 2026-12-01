@@ -24,14 +24,22 @@ export function CreateGameweekForm({
     setSaving(true);
     try {
       const id = `gw${nextNumber}`;
-      const deadline = form.deadline.replace("T", " ") + ":00";
+      const deadlineDate = new Date(form.deadline);
+      const gameCount = Number(form.game_count);
+      if (Number.isNaN(deadlineDate.getTime())) {
+        throw new Error("Choose a valid gameweek deadline.");
+      }
+      if (!Number.isInteger(gameCount) || gameCount < 1) {
+        throw new Error("Match count must be a whole number greater than zero.");
+      }
+      const deadline = deadlineDate.toISOString();
       await createGameweek.mutateAsync({
         id,
         name: form.name,
         number: nextNumber,
         deadline,
         lock_time: deadline,
-        game_count: Number(form.game_count),
+        game_count: gameCount,
         is_active: false,
         is_locked: false,
         is_complete: false,
@@ -76,6 +84,7 @@ export function CreateGameweekForm({
       <label>
         Match count
         <input
+          required
           min="1"
           type="number"
           value={form.game_count}
