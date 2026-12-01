@@ -19,7 +19,13 @@ export function useOverviewData(profileId: string, isAppAdmin: boolean) {
     overviewApi.pendingProfiles,
     { enabled: isAppAdmin },
   );
-  const weeks = useRows<Gameweek>("gameweeks", { order: "number.asc" }, overviewApi.gameweeks);
+  const weeksFetcher = useCallback(() => overviewApi.gameweeks(profileId), [profileId]);
+  const weeks = useRows<Gameweek>(
+    "gameweeks",
+    { profile_id: profileId, order: "number.asc" },
+    weeksFetcher,
+    { enabled: Boolean(profileId) },
+  );
   const trades = useRows<Trade>(
     "trades",
     { profile_id: profileId, status: "pending", limit: "100" },

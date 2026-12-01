@@ -5,4 +5,9 @@ export type ActivityLogEntry = Row & {
   activity_type?: unknown;
   description?: unknown;
   user_id?: unknown;
+  actor_name?: unknown;
+  actor_display_name?: unknown;
+  actor_email?: unknown;
+  display_name?: unknown;
+  email?: unknown;
 };

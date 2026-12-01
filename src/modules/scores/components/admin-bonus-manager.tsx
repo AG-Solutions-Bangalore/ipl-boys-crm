@@ -27,7 +27,7 @@ const getTeamLabel = (team: FantasyTeam) => {
 export function AdminBonusManager({ profileId }: { profileId: string }) {
   const bonuses = useAdminBonuses(profileId);
   const teams = useAdminBonusTeams(profileId);
-  const gameweeks = useScoreGameweeks();
+  const gameweeks = useScoreGameweeks(profileId);
   const createBonus = useCreateAdminBonus();
   const { notify, showError } = useAppFeedback();
   const [teamId, setTeamId] = useState("");
@@ -50,6 +50,12 @@ export function AdminBonusManager({ profileId }: { profileId: string }) {
 
   const add = async (event: FormEvent) => {
     event.preventDefault();
+    const numericPoints = Number(points);
+    if (!profileId || !teamId || !weekId) return;
+    if (!Number.isFinite(numericPoints)) {
+      showError("Points must be a valid number.");
+      return;
+    }
     setSaving(true);
     try {
       await createBonus.mutateAsync({
@@ -57,7 +63,7 @@ export function AdminBonusManager({ profileId }: { profileId: string }) {
         profile_id: profileId,
         team_id: teamId,
         gameweek_id: weekId,
-        points: Number(points),
+        points: numericPoints,
         note,
         created_at: new Date().toISOString(),
       });

@@ -31,14 +31,20 @@ export function CreateLeagueForm({
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return;
+    const numericBudget = budget.trim() === "" ? 5000 : Number(budget);
+    if (!Number.isFinite(numericBudget) || numericBudget < 0) {
+      showError("Starting budget must be a non-negative number.");
+      return;
+    }
     setSaving(true);
     try {
       await createLeague.mutateAsync({
         id: crypto.randomUUID(),
         name: name.trim(),
         description: description.trim(),
+        archived: false,
         user_id: userId,
-        starting_budget: Number.isFinite(Number(budget)) ? Number(budget) : 5000,
+        starting_budget: numericBudget,
         weight_enabled: false,
         weight_trade_tolerance: 0,
         allow_negative_points: true,
@@ -97,6 +103,7 @@ export function CreateLeagueForm({
                 id="starting-budget"
                 type="number"
                 min="0"
+                required
                 placeholder="5000"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}

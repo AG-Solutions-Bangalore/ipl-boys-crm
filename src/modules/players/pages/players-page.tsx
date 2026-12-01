@@ -1,16 +1,23 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/modules/auth/hooks/use-session";
+import { useAdminContext } from "@/modules/shell/context/admin-context";
 import { AddFranchiseForm } from "@/modules/players/components/add-franchise-form";
 import { AddPlayerForm } from "@/modules/players/components/add-player-form";
+import { PlayerOwnership } from "@/modules/players/components/player-ownership";
 import { usePlayerFranchises, usePlayers } from "@/modules/players/hooks/use-players";
 import { DataTable } from "@/shared/components/data-table";
 import { PanelTitle } from "@/shared/components/panel-title";
+import { useAppFeedback } from "@/shared/context/feedback-context";
 
 export function PlayersPage() {
   const { isAppAdmin } = useSession();
+  const { profileId } = useAdminContext();
   const players = usePlayers();
   const franchises = usePlayerFranchises();
+  const queryClient = useQueryClient();
+  const { notify } = useAppFeedback();
   const [adding, setAdding] = useState(false);
   const [addingFranchise, setAddingFranchise] = useState(false);
 
@@ -47,6 +54,14 @@ export function PlayersPage() {
           franchises={franchises.rows}
           franchiseLoading={franchises.loading}
           onClose={() => setAdding(false)}
+        />
+      )}
+      {profileId && (
+        <PlayerOwnership
+          profileId={profileId}
+          canManage={isAppAdmin}
+          onChanged={() => queryClient.invalidateQueries()}
+          onNotice={notify}
         />
       )}
       <div className="panel">

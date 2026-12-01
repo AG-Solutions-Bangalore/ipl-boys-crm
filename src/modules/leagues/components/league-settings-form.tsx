@@ -45,8 +45,21 @@ const buildForm = (profile: LeagueProfile): LeagueSettingsForm => ({
 });
 
 const parseJsonArray = (value: string, fieldName: string) => {
-  const parsed: unknown = JSON.parse(value);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new Error(`${fieldName} must contain valid JSON.`);
+  }
   if (!Array.isArray(parsed)) throw new Error(`${fieldName} must be a JSON array.`);
+  return parsed;
+};
+
+const parseNonNegativeNumber = (value: string, fieldName: string) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    throw new Error(`${fieldName} must be a non-negative number.`);
+  }
   return parsed;
 };
 
@@ -90,12 +103,25 @@ export function LeagueSettingsForm({ profile }: { profile: LeagueProfile }) {
     if (!profile.id) return;
     setSaving(true);
     try {
+      const startingBudget = parseNonNegativeNumber(form.starting_budget, "Starting budget");
+      const weightTradeTolerance = parseNonNegativeNumber(
+        form.weight_trade_tolerance,
+        "Trade tolerance",
+      );
+      const rosterMin = parseNonNegativeNumber(form.roster_min, "Minimum squad size");
+      const rosterMax = parseNonNegativeNumber(form.roster_max, "Maximum squad size");
+      if (!Number.isInteger(rosterMin) || !Number.isInteger(rosterMax)) {
+        throw new Error("Squad sizes must be whole numbers.");
+      }
+      if (rosterMin < 1 || rosterMax < 1 || rosterMin > rosterMax) {
+        throw new Error("Minimum squad size must not exceed maximum squad size.");
+      }
       const payload: Row = {
         ...form,
-        starting_budget: Number(form.starting_budget),
-        weight_trade_tolerance: Number(form.weight_trade_tolerance),
-        roster_min: Number(form.roster_min),
-        roster_max: Number(form.roster_max),
+        starting_budget: startingBudget,
+        weight_trade_tolerance: weightTradeTolerance,
+        roster_min: rosterMin,
+        roster_max: rosterMax,
         enabled_chips: parseJsonArray(form.enabled_chips, "Enabled chips"),
         release_cycles: parseJsonArray(form.release_cycles, "Release cycles"),
       };

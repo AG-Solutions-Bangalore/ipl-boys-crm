@@ -101,6 +101,20 @@ export function ScoreEntryForm({
   const addStats = async (event: FormEvent) => {
     event.preventDefault();
     if (!profileId || !gameweekId || !playerId) return;
+    const numericMatchNumber = Number(matchNumber);
+    if (!Number.isInteger(numericMatchNumber) || numericMatchNumber < 1) {
+      showError("Match number must be a whole number greater than zero.");
+      return;
+    }
+    const numericValues: Record<string, number> = {};
+    for (const [key, value] of Object.entries(values)) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        showError(`${STAT_LABELS[key as keyof MatchStatValues]} must be a non-negative number.`);
+        return;
+      }
+      numericValues[key] = parsed;
+    }
     setSaving(true);
     try {
       await saveStats.mutateAsync({
@@ -108,10 +122,8 @@ export function ScoreEntryForm({
         profile_id: profileId,
         gameweek_id: gameweekId,
         player_id: playerId,
-        match_number: Number(matchNumber) || 1,
-        ...Object.fromEntries(
-          Object.entries(values).map(([key, value]) => [key, Number(value) || 0]),
-        ),
+        match_number: numericMatchNumber,
+        ...numericValues,
         ...flags,
         participation_type: flags.is_dnp ? "not_played" : "played",
         created_at: new Date().toISOString(),

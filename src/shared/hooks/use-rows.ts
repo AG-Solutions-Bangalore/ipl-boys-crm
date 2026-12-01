@@ -19,7 +19,6 @@ export function useRows<T extends Row = Row>(
     queryKey,
     queryFn: () => (fetcher ? fetcher() : tableApi.list<T>(table, stableParams)),
     enabled,
-    placeholderData: (previous) => previous,
   });
   const setRows = useCallback(
     (updater: T[] | ((rows: T[]) => T[])) => {
@@ -31,7 +30,7 @@ export function useRows<T extends Row = Row>(
   );
   return {
     rows: query.data ?? [],
-    loading: enabled && query.isLoading,
+    loading: enabled && (query.isLoading || query.isFetching),
     error: query.error instanceof Error ? query.error.message : "",
     setRows,
   };

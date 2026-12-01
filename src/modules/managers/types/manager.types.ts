@@ -5,6 +5,8 @@ export type ManagerProfile = Row & {
   display_name?: unknown;
   email?: unknown;
   approved?: unknown;
+  assigned_profile_id?: unknown;
+  assigned_team_id?: unknown;
 };
 
 export type ManagerAssignment = Row & {

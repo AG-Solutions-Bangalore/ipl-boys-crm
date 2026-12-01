@@ -47,16 +47,19 @@ export function AuctionPage() {
   }, [players.rows, assignments.rows, franchises.rows, filter]);
 
   useEffect(() => {
-    if (!teamId && teams.rows[0]?.id) setTeamId(String(teams.rows[0].id));
-    if (!unassigned.some((player) => String(player.id) === playerId) && unassigned[0]?.id)
-      setPlayerId(String(unassigned[0].id));
+    if (!teams.rows.some((team) => String(team.id) === teamId)) {
+      setTeamId(teams.rows[0]?.id ? String(teams.rows[0].id) : "");
+    }
+    if (!unassigned.some((player) => String(player.id) === playerId)) {
+      setPlayerId(unassigned[0]?.id ? String(unassigned[0].id) : "");
+    }
   }, [teams.rows, unassigned, teamId, playerId]);
 
   const selectedPlayer = players.rows.find((player) => String(player.id) === playerId);
   const selectedTeam = teams.rows.find((team) => String(team.id) === teamId);
 
   useEffect(() => {
-    if (selectedPlayer) setPrice(asText(selectedPlayer.base_price || 0));
+    setPrice(selectedPlayer ? asText(selectedPlayer.base_price || 0) : "");
   }, [playerId]);
 
   const sell = async (event: FormEvent) => {

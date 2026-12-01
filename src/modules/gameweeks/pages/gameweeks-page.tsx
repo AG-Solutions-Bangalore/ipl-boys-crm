@@ -19,7 +19,7 @@ import type { Row } from "@/shared/types/common.types";
 export function GameweeksPage() {
   const { profileId } = useAdminContext();
   const { isAppAdmin } = useSession();
-  const gameweeks = useGameweeks();
+  const gameweeks = useGameweeks(profileId);
   const updateGameweek = useUpdateGameweek();
   const setActiveGameweek = useSetActiveGameweek();
   const recalculateGameweek = useRecalculateGameweek();
@@ -84,7 +84,13 @@ export function GameweeksPage() {
           )
         }
       />
-      {adding && <CreateGameweekForm nextNumber={nextNumber} onClose={() => setAdding(false)} />}
+      {adding && (
+        <CreateGameweekForm
+          profileId={profileId}
+          nextNumber={nextNumber}
+          onClose={() => setAdding(false)}
+        />
+      )}
       <div className="panel">
         <DataTable
           rows={gameweeks.rows}
