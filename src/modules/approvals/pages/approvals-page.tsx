@@ -52,6 +52,9 @@ function LeagueLeadApprovals() {
         columns={[
           { key: "league_name", label: "Requested league" },
           { key: "display_name", label: "Applicant" },
+          { key: "team_name", label: "Team name" },
+          { key: "email", label: "Email" },
+          { key: "mobile", label: "Mobile" },
         ]}
         actions={(row) => (
           <div className="row-actions">
