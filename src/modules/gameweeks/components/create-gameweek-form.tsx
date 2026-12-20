@@ -3,6 +3,15 @@ import { useCreateGameweek } from "@/modules/gameweeks/hooks/use-gameweeks";
 import type { GameweekFormValues } from "@/modules/gameweeks/types/gameweek.types";
 import { useAppFeedback } from "@/shared/context/feedback-context";
 
+const nextSundayAtSix = () => {
+  const d = new Date();
+  const days = (7 - d.getDay()) % 7 || 7;
+  d.setDate(d.getDate() + days);
+  d.setHours(18, 0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T18:00`;
+};
+
 export function CreateGameweekForm({
   nextNumber,
   onClose,
@@ -15,7 +24,7 @@ export function CreateGameweekForm({
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<GameweekFormValues>({
     name: `Gameweek ${nextNumber}`,
-    deadline: "",
+    deadline: nextSundayAtSix(),
     game_count: "1",
   });
 
@@ -46,11 +55,11 @@ export function CreateGameweekForm({
       });
       setForm({
         name: `Gameweek ${nextNumber + 1}`,
-        deadline: "",
+        deadline: nextSundayAtSix(),
         game_count: "1",
       });
       onClose();
-      notify("Gameweek created.");
+      notify("Gameweek created with the Sunday 6 PM final-squad lock.");
     } catch (err) {
       showError((err as Error).message);
     } finally {

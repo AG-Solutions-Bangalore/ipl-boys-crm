@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { asText } from "@/lib/format";
 import { AuctionForm } from "@/modules/auction/components/auction-form";
 import { AuctionSummary } from "@/modules/auction/components/auction-summary";
+import { LiveAuctionControls } from "@/modules/auction/components/live-auction-controls";
 import {
   useAuctionAssignments,
   useAuctionPlayers,
@@ -82,8 +83,9 @@ export function AuctionPage() {
       <PanelTitle
         eyebrow="Live auction"
         title="Auction desk"
-        description="Record player sales in real-time. Budget, ownership, base price, and roster caps are validated on the server."
+        description="Run the live auction room or record player sales directly. Budget, ownership, base price, and roster caps are validated on the server."
       />
+      <LiveAuctionControls profileId={profileId} />
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <AuctionForm

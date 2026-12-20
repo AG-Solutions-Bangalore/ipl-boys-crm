@@ -1,6 +1,15 @@
+import { http } from "@/lib/axios";
 import type { ManagerAssignment, ManagerProfile } from "@/modules/managers/types/manager.types";
 import type { FantasyTeam } from "@/modules/teams/types/team.types";
 import { tableApi } from "@/shared/api/table.api";
+
+export type CreateLeagueMemberPayload = {
+  display_name: string;
+  email: string;
+  mobile: string;
+  team_name: string;
+  password: string;
+};
 
 export const managersApi = {
   listProfiles: () => tableApi.list<ManagerProfile>("profiles", { limit: "500" }),
@@ -20,6 +29,17 @@ export const managersApi = {
       profile_id: profileId,
       team_id: teamId,
     }),
+  createMember: async (profileId: string, member: CreateLeagueMemberPayload) => {
+    const { data } = await http.post(
+      `/leagues/${encodeURIComponent(profileId)}/members`,
+      member,
+    );
+    return data;
+  },
+  // Legacy league rows can have archived = null, which the members endpoint treats as
+  // inactive. Normalise them to false (active) before adding a member.
+  activateLeague: (profileId: string) =>
+    tableApi.update("game_profiles", profileId, { archived: false }),
   removeAssignment: (id: string) => tableApi.remove("user_team_assignments", id),
   resetPassword: (userId: string, password: string) =>
     tableApi.rpc("admin_reset_password", { user_id: userId, password }),
