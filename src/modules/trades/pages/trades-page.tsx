@@ -44,10 +44,11 @@ export function TradesPage() {
       .map((row) => asText(row.team_id)),
   );
   const sourceTeams = teams.rows.filter((team) => isAppAdmin || owned.has(String(team.id)));
-  // The API rejects trades unless the chosen gameweek is unlocked, incomplete and
-  // still before its deadline, so only offer gameweeks that can actually accept trades.
+  // The API allows trades for the active unlocked, incomplete gameweek, or any
+  // unlocked, incomplete gameweek whose deadline is still in the future.
   const openGameweeks = gameweeks.rows.filter((week) => {
     if (isTrue(week.is_locked) || isTrue(week.is_complete)) return false;
+    if (isTrue(week.is_active)) return true;
     const deadline = Date.parse(asText(week.deadline));
     return Number.isFinite(deadline) && deadline > Date.now();
   });
