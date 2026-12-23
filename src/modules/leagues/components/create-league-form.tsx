@@ -50,7 +50,7 @@ export function CreateLeagueForm({
         allow_negative_points: true,
         roster_min: 15,
         roster_max: 18,
-        enabled_chips: ["TC", "MMC"],
+        enabled_chips: ["TC", "MMC", "H11", "STRADDLE"],
         release_cycles: ["BWA1", "BWA2"],
         created_at: new Date().toISOString(),
       });

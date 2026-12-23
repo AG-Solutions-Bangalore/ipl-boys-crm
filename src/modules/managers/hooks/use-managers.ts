@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { managersApi } from "@/modules/managers/api/managers.api";
+import { managersApi, type CreateLeagueMemberPayload } from "@/modules/managers/api/managers.api";
 import type { ManagerAssignment, ManagerProfile } from "@/modules/managers/types/manager.types";
 import type { FantasyTeam } from "@/modules/teams/types/team.types";
 import { useRows } from "@/shared/hooks/use-rows";
@@ -57,5 +57,24 @@ export function useResetPassword() {
   return useMutation({
     mutationFn: ({ userId, password }: { userId: string; password: string }) =>
       managersApi.resetPassword(userId, password),
+  });
+}
+
+export function useCreateLeagueMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      profileId,
+      member,
+      activate = false,
+    }: {
+      profileId: string;
+      member: CreateLeagueMemberPayload;
+      activate?: boolean;
+    }) => {
+      if (activate) await managersApi.activateLeague(profileId);
+      return managersApi.createMember(profileId, member);
+    },
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }

@@ -1,6 +1,7 @@
 import { Check, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { asText, isTrue } from "@/lib/format";
+import { AddLeagueMemberForm } from "@/modules/managers/components/add-league-member-form";
 import {
   useAssignManager,
   useManagerAssignments,
@@ -16,7 +17,7 @@ import { PanelTitle } from "@/shared/components/panel-title";
 import { useAppFeedback } from "@/shared/context/feedback-context";
 
 export function ManagersPage() {
-  const { profileId } = useAdminContext();
+  const { profileId, selectedProfile } = useAdminContext();
   const users = useManagerProfiles();
   const teams = useManagerTeams(profileId);
   const assignments = useManagerAssignments(profileId);
@@ -113,8 +114,9 @@ export function ManagersPage() {
       <PanelTitle
         eyebrow="Account access"
         title="Manager assignments"
-        description="Approve manager signups, then connect each approved account to one fantasy team in the selected league."
+        description="Add a member and team, or manage existing assignments in the selected league."
       />
+      <AddLeagueMemberForm profileId={profileId} profile={selectedProfile} />
       <form className="panel add-form" onSubmit={save}>
         <div className="form-head">
           <h3>Assign manager to team</h3>

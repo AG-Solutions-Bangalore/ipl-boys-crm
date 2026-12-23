@@ -28,10 +28,23 @@ const AVAILABLE_CHIPS = [
     label: "Mega Match Captain (MMC)",
     description: "Double points on marquee fixtures",
   },
-  { id: "WC", label: "Wildcard (WC)", description: "Unlimited free transfers for a gameweek" },
-  { id: "FH", label: "Free Hit (FH)", description: "Temporary squad overhaul for one week" },
-  { id: "BB", label: "Bench Boost (BB)", description: "Points count from reserve players" },
+  { id: "H11", label: "H11", description: "Hit 11 / special league chip" },
+  { id: "STRADDLE", label: "Straddle", description: "Straddle wager bonus/penalty chip" },
 ];
+
+const SUPPORTED_CHIP_IDS = new Set(AVAILABLE_CHIPS.map((chip) => chip.id));
+
+const getUnsupportedChips = (value: string): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(value || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((chip) => typeof chip !== "string" || !SUPPORTED_CHIP_IDS.has(chip))
+      .map((chip) => (typeof chip === "string" ? chip : JSON.stringify(chip)));
+  } catch {
+    return [];
+  }
+};
 
 const buildForm = (profile: LeagueProfile): LeagueSettingsForm => ({
   starting_budget: asText(profile.starting_budget ?? 5000),
@@ -68,6 +81,7 @@ export function LeagueSettingsForm({ profile }: { profile: LeagueProfile }) {
   const { notify, showError } = useAppFeedback();
   const [form, setForm] = useState<LeagueSettingsForm>(() => buildForm(profile));
   const [saving, setSaving] = useState(false);
+  const unsupportedChips = getUnsupportedChips(form.enabled_chips);
 
   useEffect(() => {
     setForm(buildForm(profile));
@@ -116,17 +130,28 @@ export function LeagueSettingsForm({ profile }: { profile: LeagueProfile }) {
       if (rosterMin < 1 || rosterMax < 1 || rosterMin > rosterMax) {
         throw new Error("Minimum squad size must not exceed maximum squad size.");
       }
+      const parsedChips = parseJsonArray(form.enabled_chips, "Enabled chips");
+      const enabledChips = parsedChips.filter(
+        (chip): chip is string => typeof chip === "string" && SUPPORTED_CHIP_IDS.has(chip),
+      );
+      const removedChips = parsedChips
+        .filter((chip) => !(typeof chip === "string" && SUPPORTED_CHIP_IDS.has(chip)))
+        .map((chip) => (typeof chip === "string" ? chip : JSON.stringify(chip)));
       const payload: Row = {
         ...form,
         starting_budget: startingBudget,
         weight_trade_tolerance: weightTradeTolerance,
         roster_min: rosterMin,
         roster_max: rosterMax,
-        enabled_chips: parseJsonArray(form.enabled_chips, "Enabled chips"),
+        enabled_chips: enabledChips,
         release_cycles: parseJsonArray(form.release_cycles, "Release cycles"),
       };
       await updateLeague.mutateAsync({ id: String(profile.id), row: payload });
-      notify("League settings saved.");
+      notify(
+        removedChips.length > 0
+          ? `League settings saved. Removed unsupported chips: ${removedChips.join(", ")}.`
+          : "League settings saved.",
+      );
     } catch (err) {
       showError(`Could not save: ${(err as Error).message}`);
     } finally {
@@ -303,6 +328,13 @@ export function LeagueSettingsForm({ profile }: { profile: LeagueProfile }) {
                   );
                 })}
               </div>
+              {unsupportedChips.length > 0 && (
+                <p className="hint mt-3" role="status">
+                  Unsupported legacy chips in this profile:{" "}
+                  <span className="font-mono">{unsupportedChips.join(", ")}</span>. The API only
+                  accepts {[...SUPPORTED_CHIP_IDS].join(", ")}; these will be removed when you save.
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
